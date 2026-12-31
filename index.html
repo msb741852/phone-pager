@@ -682,28 +682,35 @@ function startWalk(){
   const cardLabel=textPlane("CARD","#fff","#c22",.34,.14);
   cardLabel.position.set(.42,1.22,-.36); booth.add(cardLabel);
   const handset=new THREE.Group(); handset.position.set(-.62,1.95,-.28); handset.scale.setScalar(.82); booth.add(handset);
-  const hsBar=new THREE.Mesh(new THREE.CylinderGeometry(.085,.085,.95,12),M(0x050505,.42));
-  handset.add(hsBar);
-  [.48,-.48].forEach(y=>{ const cap=new THREE.Mesh(
-    new THREE.CylinderGeometry(.15,.12,.24,14),M(0x080808,.42));
-    cap.position.y=y; handset.add(cap);
-    const rim=new THREE.Mesh(new THREE.TorusGeometry(.13,.028,10,24),M(0x141414,.45));
-    rim.rotation.x=Math.PI/2; rim.position.y=y+(y>0?.12:-.12); handset.add(rim);
-    const disc=new THREE.Mesh(new THREE.CylinderGeometry(.105,.105,.02,20),M(0x1e1e1e,.6));
-    disc.position.y=y+(y>0?.115:-.115); handset.add(disc);
+  const hsMat=new THREE.MeshStandardMaterial({color:0x0b0b0d,roughness:.3,metalness:.15});
+  const hsMat2=new THREE.MeshStandardMaterial({color:0x1a1a1e,roughness:.45,metalness:.1});
+  // 손잡이: 살짝 휜 곡선 튜브
+  const gripCurve=new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0,.52,-.06), new THREE.Vector3(0,.28,.02),
+    new THREE.Vector3(0,0,.055), new THREE.Vector3(0,-.28,.02),
+    new THREE.Vector3(0,-.52,-.06)]);
+  handset.add(new THREE.Mesh(new THREE.TubeGeometry(gripCurve,40,.082,20),hsMat));
+  // 송·수화구: 회전체(Lathe) 컵, 입구가 카메라 쪽(+z)
+  const cupProfile=[[.001,0],[.09,0],[.135,.03],[.155,.09],[.15,.15],[.125,.19],[.09,.205],[.001,.21]]
+    .map(([x,y])=>new THREE.Vector2(x,y));
+  [.55,-.55].forEach(y=>{
+    const cup=new THREE.Mesh(new THREE.LatheGeometry(cupProfile,36),hsMat);
+    cup.rotation.x=Math.PI/2; cup.position.set(0,y,-.16); handset.add(cup);
+    const face=new THREE.Mesh(new THREE.CircleGeometry(.105,28),hsMat2);
+    face.position.set(0,y,.045); handset.add(face);
     for(let i=0;i<7;i++){ const hole=new THREE.Mesh(
-      new THREE.CylinderGeometry(.014,.014,.03,8),M(0x050505,.8));
-      const a=i/7*Math.PI*2;
-      hole.position.set(i?Math.cos(a)*.055:0,y+(y>0?.12:-.12),i?Math.sin(a)*.055:0);
-      handset.add(hole); } });
-  for(let i=0;i<6;i++){ const ridge=new THREE.Mesh(
-    new THREE.TorusGeometry(.09,.016,8,20),M(0x262626,.5));
-    ridge.rotation.x=Math.PI/2; ridge.position.y=-.22+i*.09; handset.add(ridge); }
+      new THREE.CircleGeometry(.015,10),new THREE.MeshBasicMaterial({color:0x000000}));
+      const a=i/6*Math.PI*2;
+      hole.position.set(i?Math.cos(a)*.055:0,y+(i?Math.sin(a)*.055:0),.047);
+      handset.add(hole); }
+    const neck=new THREE.Mesh(new THREE.SphereGeometry(.095,20,14),hsMat);
+    neck.position.set(0,y,-.08); handset.add(neck);
+  });
+  // 꼬인 코드선
   const cordPts=[]; for(let i=0;i<=90;i++){ const u=i/90,a=u*Math.PI*14;
-    cordPts.push(new THREE.Vector3(Math.cos(a)*.07,-.6-u*1.15,Math.sin(a)*.07)); }
-  const cord=new THREE.Mesh(new THREE.TubeGeometry(
-    new THREE.CatmullRomCurve3(cordPts),140,.016,6),M(0x1c1c1c,.6));
-  handset.add(cord);
+    cordPts.push(new THREE.Vector3(Math.cos(a)*.06,-.62-u*1.1,Math.sin(a)*.06-.05)); }
+  handset.add(new THREE.Mesh(new THREE.TubeGeometry(
+    new THREE.CatmullRomCurve3(cordPts),140,.015,6),hsMat2));
   // 주인공: 부드럽게 이어진 메시 모델(hero.glb) 로딩
   const hero=new THREE.Group(); scene.add(hero);
   let arms=[], headG=null;
