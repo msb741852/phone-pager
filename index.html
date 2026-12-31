@@ -707,7 +707,7 @@ function startWalk(){
   // 주인공: 부드럽게 이어진 메시 모델(hero.glb) 로딩
   const hero=new THREE.Group(); scene.add(hero);
   let arms=[], headG=null;
-  new THREE.GLTFLoader().load("hero.glb?v=6",gltf=>{
+  new THREE.GLTFLoader().load("hero.glb?v=7",gltf=>{
     const model=gltf.scene;
     model.traverse(o=>{ if(o.isMesh){ o.castShadow=true;
       if(o.material){ o.material.roughness=.82; o.material.side=THREE.DoubleSide; o.material.metalness=0; } } });
