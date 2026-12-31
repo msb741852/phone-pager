@@ -671,16 +671,54 @@ function startWalk(){
   box(.7,.05,.3,0xfff6da,0,3.28,0,booth);
   const boothSign=textPlane("전 화","#1f5a55","#fff",1.7,.42);
   boothSign.position.set(0,3.05,.58); booth.add(boothSign);
-  // 은색 전화기 + 검정 수화기
-  const phone=box(.72,1.15,.2,0xc9cbc8,-.15,1.85,-.42,booth);
-  box(.52,.2,.03,0x9aa78f,-.15,2.22,-.3,booth);
-  box(.52,.34,.03,0x274b73,-.15,1.9,-.3,booth);
-  for(let r=0;r<4;r++) for(let cix=0;cix<3;cix++)
-    box(.11,.09,.03,0x333333,-.31+cix*.16,1.62-r*.14,-.3,booth);
-  box(.5,.3,.04,0x8b8d8a,.42,1.35,-.4,booth);
-  box(.34,.05,.05,0x222222,.42,1.44,-.37,booth);
-  const cardLabel=textPlane("CARD","#fff","#c22",.34,.14);
-  cardLabel.position.set(.42,1.22,-.36); booth.add(cardLabel);
+  // 은색 공중전화 본체 (둥근 모서리 압출 + 디테일)
+  const phoneG=new THREE.Group(); phoneG.position.set(-.02,1.9,-.52); booth.add(phoneG);
+  const silver=new THREE.MeshStandardMaterial({color:0xb9bcba,roughness:.32,metalness:.75});
+  const silverDark=new THREE.MeshStandardMaterial({color:0x83878a,roughness:.4,metalness:.7});
+  function roundedBox(w,h,d,r,mat){
+    const sh=new THREE.Shape(),x=-w/2,y=-h/2;
+    sh.moveTo(x+r,y); sh.lineTo(x+w-r,y); sh.quadraticCurveTo(x+w,y,x+w,y+r);
+    sh.lineTo(x+w,y+h-r); sh.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+    sh.lineTo(x+r,y+h); sh.quadraticCurveTo(x,y+h,x,y+h-r);
+    sh.lineTo(x,y+r); sh.quadraticCurveTo(x,y,x+r,y);
+    const g=new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:true,bevelThickness:.015,bevelSize:.015,bevelSegments:2});
+    return new THREE.Mesh(g,mat);
+  }
+  phoneG.add(roundedBox(.82,1.34,.2,.07,silver));
+  const facePlate=roundedBox(.72,1.22,.03,.05,silverDark); facePlate.position.z=.2; phoneG.add(facePlate);
+  // 표시창
+  const disp=roundedBox(.56,.17,.02,.03,new THREE.MeshStandardMaterial({color:0x8fa382,roughness:.25,metalness:.1}));
+  disp.position.set(-.04,.47,.235); phoneG.add(disp);
+  const dispText=textPlane("수화기를 드세요","#8fa382","#1d2a1a",.52,.13);
+  dispText.position.set(-.04,.47,.25); phoneG.add(dispText);
+  // 파란 안내판
+  const guide=roundedBox(.56,.3,.015,.02,new THREE.MeshStandardMaterial({color:0x274b73,roughness:.5}));
+  guide.position.set(-.04,.2,.235); phoneG.add(guide);
+  const guideText=textPlane("① 번호 ② 숫자 ③ 삐삐","#274b73","#fff",.52,.2);
+  guideText.position.set(-.04,.2,.248); phoneG.add(guideText);
+  // 다이얼 키패드 (둥근 버튼 + 숫자)
+  const keyMat=new THREE.MeshStandardMaterial({color:0xd7d9d6,roughness:.3,metalness:.6});
+  "123456789*0#".split("").forEach((k,i)=>{
+    const cx=-.2+(i%3)*.16, cy=-.08-Math.floor(i/3)*.145;
+    const btn=new THREE.Mesh(new THREE.CylinderGeometry(.058,.062,.035,24),keyMat);
+    btn.rotation.x=Math.PI/2; btn.position.set(cx,cy,.24); phoneG.add(btn);
+    const label=textPlane(k,"#d7d9d6","#222",.07,.07);
+    label.position.set(cx,cy,.26); phoneG.add(label);
+  });
+  // 카드 투입구 + 동전 반환구 (오른쪽 열)
+  const slot=roundedBox(.1,.42,.02,.02,silverDark); slot.position.set(.3,.28,.235); phoneG.add(slot);
+  box(.025,.3,.02,0x111111,.3,.3,.25,phoneG);
+  const cardLabel=textPlane("CARD","#fff","#c22",.13,.07);
+  cardLabel.position.set(.3,.02,.25); phoneG.add(cardLabel);
+  const coinReturn=roundedBox(.16,.2,.02,.02,silverDark); coinReturn.position.set(.28,-.32,.235); phoneG.add(coinReturn);
+  box(.12,.03,.02,0x222222,.28,-.27,.25,phoneG);
+  // 나사 + 수화기 걸이
+  [[-.34,.6],[.34,.6],[-.34,-.6],[.34,-.6]].forEach(([x,y])=>{
+    const screw=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.015,12),silverDark);
+    screw.rotation.x=Math.PI/2; screw.position.set(x,y,.24); phoneG.add(screw); });
+  [.42,-.42].forEach(y=>{
+    const hook=new THREE.Mesh(new THREE.TorusGeometry(.07,.018,8,18,Math.PI),silverDark);
+    hook.position.set(-.46,y,.12); hook.rotation.z=Math.PI/2; phoneG.add(hook); });
   const handset=new THREE.Group(); handset.position.set(-.62,1.95,-.28); handset.scale.setScalar(.82); booth.add(handset);
   const hsMat=new THREE.MeshStandardMaterial({color:0x0b0b0d,roughness:.3,metalness:.15});
   const hsMat2=new THREE.MeshStandardMaterial({color:0x1a1a1e,roughness:.45,metalness:.1});
