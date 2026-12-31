@@ -49,9 +49,9 @@
     background:radial-gradient(64px 20px at 50% 22%,#4a4a4a,#111 72%);color:#e8d98a;
     font-size:14px;font-weight:800;box-shadow:0 4px 0 #000,inset 0 2px 0 rgba(255,255,255,.25)}
   .oval:active{transform:translateY(3px);box-shadow:0 1px 0 #000}
-  .lettering{text-align:center;color:#e8d98a;line-height:1.25;padding-bottom:2px}
+  .lettering{white-space:nowrap;text-align:center;color:#e8d98a;line-height:1.25;padding-bottom:2px}
   .lettering .name{font-size:clamp(17px,4.6vw,23px);font-weight:900;letter-spacing:.06em}
-  .lettering .corp{font-size:clamp(12px,3.4vw,15px);font-weight:800;letter-spacing:.08em}
+  .lettering .corp{font-size:clamp(11px,3vw,14px);font-weight:800;letter-spacing:.08em}
   .arrows{display:flex;gap:6px}.oval.half{width:53px;max-width:13vw;color:#e8d98a;font-size:15px}
   .mini{display:flex;gap:8px;margin-top:18px;padding-right:52px}
   .mini button{flex:1;border:3px solid #000;border-radius:999px;padding:10px 4px;cursor:pointer;
@@ -118,16 +118,16 @@
     box-shadow:0 -3px 0 rgba(255,230,200,.7)}
   .sign{position:absolute;border:3px solid #f4ecd8;box-shadow:3px 4px 0 rgba(80,50,20,.35);
     text-align:center;font-weight:900}
-  .sign-phone{top:16px;left:14px;width:104px;background:#e8491d;color:#fff;padding:9px 4px 0}
-  .sign-phone .t1{color:#2b1608;font-size:19px;letter-spacing:.02em}
+  .sign-phone{top:16px;left:14px;width:122px;white-space:nowrap;background:#e8491d;color:#fff;padding:9px 4px 0}
+  .sign-phone .t1{color:#2b1608;font-size:18px;letter-spacing:.02em}
   .sign-phone .t2{font-size:15px;margin:5px 0 8px}
   .sign-phone .t3{background:#f4ecd8;margin:0 -4px;padding:5px 0}
   .sign-phone .t3 span{display:inline-block;background:#e8491d;border-radius:999px;
     padding:2px 20px;font-size:15px}
-  .sign-smoke{top:20px;right:74px;width:92px;background:#17603c;color:#fff;padding:8px 4px}
+  .sign-smoke{top:20px;right:70px;width:106px;white-space:nowrap;background:#17603c;color:#fff;padding:8px 4px}
   .sign-smoke .oval2{background:#f4ecd8;color:#c22e2e;border-radius:50%;padding:9px 0;
     font-size:21px;letter-spacing:.08em}
-  .sign-smoke .t4{font-size:10px;margin-top:6px;background:#f4ecd8;color:#333;padding:3px 0}
+  .sign-smoke .t4{font-size:11px;margin-top:6px;background:#f4ecd8;color:#333;padding:3px 0}
   .pole{position:absolute;top:0;bottom:0;right:0;width:58px;
     background:linear-gradient(90deg,#8f8f8f,#cfcfcf 38%,#7c7c7c 78%,#5f5f5f)}
   .pole::after{content:"";position:absolute;left:0;right:0;top:46%;height:190px;
@@ -148,8 +148,8 @@
     background:#c9cbc0;border:2px solid #000;border-radius:3px}
   .booth .phonebox::after{content:"";position:absolute;left:-13px;top:14px;width:11px;height:64px;
     background:#111;border-radius:6px;box-shadow:inset 0 8px 0 #333,inset 0 -8px 0 #333}
-  @media(max-width:520px){.booth{width:132px;left:-34px}.sign-smoke{right:64px;width:80px}
-    .sign-phone{width:92px}.pole{width:46px}}
+  @media(max-width:520px){.booth{width:132px;left:-34px}.sign-smoke{right:60px;width:98px}
+    .sign-phone{width:112px}.pole{width:46px}}
 </style>
 </head>
 <body>
@@ -178,7 +178,7 @@
             <div class="name">삐·삐</div>
             <div class="corp">숫자이동통신</div>
           </div>
-          <div class="ctl"><div class="cap">◀ ▶</div>
+          <div class="ctl"><div class="cap">&nbsp;</div>
             <div class="arrows"><button class="oval half" id="prevBtn" aria-label="이전">◀</button><button class="oval half" id="nextBtn" aria-label="다음">▶</button></div></div>
         </div>
       </div>
