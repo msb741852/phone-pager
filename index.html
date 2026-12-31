@@ -248,6 +248,7 @@
   </div>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const CONFIG = {
   SUPABASE_URL: "https://bcmzbqrkgrthcphkkuwu.supabase.co",
@@ -551,93 +552,119 @@ $("walkSkip").addEventListener("click", finishWalk);
 function startWalk(){
   ensureAudio();
   walkDone=false;
-  const scene=$("walkScene"), cv=$("walkCanvas"), ctx=cv.getContext("2d");
-  scene.classList.add("open");
-  const W=cv.width=scene.clientWidth, H=cv.height=scene.clientHeight;
-  const horizon=H*0.62, start=performance.now();
-  const WALK=3400, LIFT=1500;
+  const sceneEl=$("walkScene");
+  sceneEl.classList.add("open");
+  if(typeof THREE==="undefined"){ finishWalk(); return; }
+  const old=$("walkCanvas"); if(old) old.remove();
+  const renderer=new THREE.WebGLRenderer({antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.setSize(sceneEl.clientWidth,sceneEl.clientHeight);
+  renderer.domElement.id="walkCanvas";
+  sceneEl.insertBefore(renderer.domElement, $("walkSkip"));
+  const scene=new THREE.Scene();
+  scene.background=new THREE.Color(0xe3d3ae);
+  scene.fog=new THREE.Fog(0xe3d3ae,10,30);
+  const camera=new THREE.PerspectiveCamera(58,sceneEl.clientWidth/sceneEl.clientHeight,.1,60);
+  scene.add(new THREE.HemisphereLight(0xfff4dd,0x8a5a44,.95));
+  const sun=new THREE.DirectionalLight(0xffe9c4,.8); sun.position.set(4,8,6); scene.add(sun);
+  const M=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+  function box(w,h,d,c,x,y,z,parent){ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c));
+    m.position.set(x,y,z); (parent||scene).add(m); return m; }
+  function textPlane(text,bg,fg,w,h){
+    const c=document.createElement("canvas"); c.width=256; c.height=Math.round(256*h/w);
+    const g=c.getContext("2d"); g.fillStyle=bg; g.fillRect(0,0,c.width,c.height);
+    g.fillStyle=fg; g.textAlign="center"; g.textBaseline="middle";
+    const ls=text.split("\n"); g.font="800 "+Math.round(c.height/(ls.length+.6))+"px Galmuri11,sans-serif";
+    ls.forEach((l,i)=>g.fillText(l,c.width/2,c.height*(i+.5)/ls.length));
+    const t=new THREE.CanvasTexture(c);
+    return new THREE.Mesh(new THREE.PlaneGeometry(w,h),
+      new THREE.MeshBasicMaterial({map:t}));
+  }
+  // 골목: 바닥 + 양쪽 벽
+  const ground=box(7,.1,44,0x9b8f7d,0,-.05,-12);
+  for(let i=0;i<16;i++) box(7,.02,.07,0x7d7263,0,.01,4-i*2.2);
+  box(.3,4.4,44,0xb84a32,-3.4,2.2,-12);
+  box(.3,4.4,44,0xa8432e,3.4,2.2,-12);
+  box(.32,1.6,44,0xe3d3ae,-3.4,3.9,-12);
+  box(.32,1.6,44,0xead9b8,3.4,3.9,-12);
+  for(let i=0;i<22;i++){ const z=3-i*1.7;
+    box(.34,.06,1.2,0x8f3a26,-3.4,1+(i%3)*.8,z);
+    box(.34,.06,1.2,0x8f3a26,3.4,1.3+(i%3)*.8,z-.8); }
+  const sign1=textPlane("전보·전화\n취급소","#e8491d","#fff",1.15,1.15);
+  sign1.position.set(-3.2,2.9,-6); sign1.rotation.y=Math.PI/2.6; scene.add(sign1);
+  const sign2=textPlane("금연","#2e7d4f","#fff",.9,.7);
+  sign2.position.set(3.2,2.8,-10); sign2.rotation.y=-Math.PI/2.6; scene.add(sign2);
+  // 전봇대
+  const pole=new THREE.Group(); pole.position.set(2.9,0,-8); scene.add(pole);
+  const pc=new THREE.Mesh(new THREE.CylinderGeometry(.11,.13,5.4,10),M(0x9a9a9a));
+  pc.position.y=2.7; pole.add(pc);
+  for(let i=0;i<5;i++){ const band=new THREE.Mesh(
+    new THREE.CylinderGeometry(.125,.125,.24,10),M(i%2?0x22242c:0xf2c230));
+    band.position.y=1.1+i*.26; pole.add(band); }
+  // 공중전화박스 (정면)
+  const booth=new THREE.Group(); booth.position.set(0,0,-15); scene.add(booth);
+  const teal=0x2e6f6a;
+  [[-1.05,-.55],[1.05,-.55],[-1.05,.55],[1.05,.55]].forEach(([x,z])=>box(.13,3.3,.13,teal,x,1.65,z,booth));
+  box(2.35,.16,1.35,teal,0,3.38,0,booth);
+  box(2.35,.12,1.35,teal,0,.06,0,booth);
+  const glass=new THREE.Mesh(new THREE.BoxGeometry(2.1,3.1,1.1),
+    new THREE.MeshStandardMaterial({color:0x9fd4d0,transparent:true,opacity:.22,roughness:.15}));
+  glass.position.y=1.68; booth.add(glass);
+  const boothSign=textPlane("전 화","#2e6f6a","#fff",1.7,.42);
+  boothSign.position.set(0,3.05,.58); booth.add(boothSign);
+  // 은색 전화기 + 검정 수화기
+  const phone=box(.72,1.15,.2,0xc9cbc8,-.15,1.85,-.42,booth);
+  box(.52,.2,.03,0x9aa78f,-.15,2.22,-.3,booth);
+  box(.52,.34,.03,0x274b73,-.15,1.9,-.3,booth);
+  for(let r=0;r<4;r++) for(let cix=0;cix<3;cix++)
+    box(.11,.09,.03,0x333333,-.31+cix*.16,1.62-r*.14,-.3,booth);
+  const handset=new THREE.Group(); handset.position.set(-.62,1.95,-.28); booth.add(handset);
+  const hsBar=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.72,10),M(0x111111,.5));
+  handset.add(hsBar);
+  [.36,-.36].forEach(y=>{ const cap=new THREE.Mesh(
+    new THREE.CylinderGeometry(.1,.085,.17,12),M(0x161616,.5));
+    cap.position.y=y; handset.add(cap); });
+  // 주인공 뒷모습 (다리 안 보임)
+  const hero=new THREE.Group(); scene.add(hero);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.34,24,18),M(0xf2c79b,.7));
+  head.position.y=1.62; hero.add(head);
+  const hair=new THREE.Mesh(new THREE.SphereGeometry(.355,24,18,0,Math.PI*2,0,Math.PI*.62),M(0x2b2118,.9));
+  hair.position.set(0,1.66,.03); hero.add(hair);
+  const torso=new THREE.Mesh(new THREE.CylinderGeometry(.42,.55,1.15,20),M(0x33507e));
+  torso.position.y=.82; torso.scale.z=.72; hero.add(torso);
+  const arms=[];
+  [-1,1].forEach(side=>{ const arm=new THREE.Group();
+    arm.position.set(side*.48,1.28,0); hero.add(arm);
+    const a=new THREE.Mesh(new THREE.CylinderGeometry(.11,.09,.85,12),M(0x2b4570));
+    a.position.y=-.4; arm.add(a);
+    const hand=new THREE.Mesh(new THREE.SphereGeometry(.1,12,10),M(0xf2c79b,.7));
+    hand.position.y=-.86; arm.add(hand); arms.push(arm); });
+  box(.2,.28,.07,0x111111,.42,.62,.3,hero); // 허리춤 삐삐
+  const start=performance.now(), WALK=3600, LIFT=1500;
   let lastStep=-1, lifted=false;
-  function px(x,y,w,h,c){ ctx.fillStyle=c; ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h)); }
-  function drawBooth(bx,scale,lift){
-    const bw=150*scale,bh=340*scale,by=horizon+70*scale-bh;
-    px(bx,by,bw,bh,"rgba(150,200,198,.45)");
-    ctx.strokeStyle="#2e6f6a"; ctx.lineWidth=Math.max(3,7*scale);
-    ctx.strokeRect(bx,by,bw,bh);
-    px(bx,by,bw,34*scale,"#2e6f6a");
-    ctx.fillStyle="#fff"; ctx.font="800 "+Math.round(19*scale)+"px Galmuri11,monospace";
-    ctx.textAlign="center"; ctx.fillText("전 화",bx+bw/2,by+24*scale);
-    ctx.strokeStyle="#2e6f6a"; ctx.lineWidth=Math.max(2,4*scale);
-    ctx.beginPath(); ctx.moveTo(bx+bw/2,by+34*scale); ctx.lineTo(bx+bw/2,by+bh);
-    for(let i=1;i<4;i++){ const y=by+34*scale+i*(bh-34*scale)/4;
-      ctx.moveTo(bx,y); ctx.lineTo(bx+bw,y); }
-    ctx.stroke();
-    // 전화기 본체
-    const tx=bx+bw*0.16,ty=by+bh*0.34,tw=52*scale,th=100*scale;
-    px(tx,ty,tw,th,"#c9cbc8"); px(tx+8*scale,ty+10*scale,tw-16*scale,28*scale,"#9aa78f"); px(tx+8*scale,ty+44*scale,tw-16*scale,20*scale,"#274b73");
-    // 수화기: lift 0→1 로 들림
-    ctx.save();
-    ctx.translate(tx-8*scale,ty+16*scale);
-    ctx.rotate(-0.5*lift);
-    px(-6*scale,-lift*34*scale,12*scale,66*scale,"#111");
-    px(-8*scale,-lift*34*scale,16*scale,14*scale,"#333");
-    px(-8*scale,52*scale-lift*34*scale,16*scale,14*scale,"#333");
-    ctx.restore();
-  }
-  function drawPerson(cx,ground,phase,walking){
-    const bob=walking?Math.abs(Math.sin(phase))*5:0;
-    const y=ground-bob;
-    px(cx-13,y-118,26,26,"#f2c79b");            // 머리
-    px(cx-14,y-122,28,10,"#2b2118");           // 머리카락
-    px(cx-16,y-92,32,44,"#33507e");            // 상의
-    px(cx+10,y-66,14,18,"#111");               // 허리춤 삐삐
-    const sw=walking?Math.sin(phase)*16:0;
-    px(cx-15,y-48,12,48-Math.max(0,sw)*0.4,"#3a3f4a");  // 다리
-    px(cx+3,y-48,12,48-Math.max(0,-sw)*0.4,"#2e333d");
-    px(cx-17+sw*0.4,y-4,16,6,"#f4ecd8");       // 신발
-    px(cx+1-sw*0.4,y-4,16,6,"#f4ecd8");
-    const arm=walking?Math.sin(phase)*10:0;
-    px(cx-24,y-90+arm*0.3,9,38,"#2b4570");
-    px(cx+15,y-90-arm*0.3,9,38,"#2b4570");
-  }
   function frame(now){
-    if(walkDone) return;
-    const t=now-start;
-    const prog=Math.min(1,t/WALK);
-    const scroll=prog*W*1.6;
-    // 벽 + 벽돌
-    px(0,0,W,horizon,"#e3d3ae");
-    px(0,horizon,W,H-horizon,"#b84a32");
-    ctx.fillStyle="rgba(255,220,190,.5)";
-    for(let y=horizon;y<H;y+=34) ctx.fillRect(0,y,W,3);
-    for(let row=0;row<8;row++){ const y=horizon+row*34;
-      const off=((row%2)*44-(scroll%(88))+88)%88;
-      for(let x=off-88;x<W;x+=88) ctx.fillRect(x,y,3,34); }
-    // 지나가는 간판·전봇대
-    const signX=W*0.9-scroll*0.85;
-    if(signX>-160){ px(signX,H*0.12,110,120,"#e8491d");
-      ctx.fillStyle="#fff"; ctx.font="800 17px Galmuri11,monospace"; ctx.textAlign="center";
-      ctx.fillText("전보·전화",signX+55,H*0.12+42); ctx.fillText("취급소",signX+55,H*0.12+74); }
-    const poleX=W*1.25-scroll;
-    if(poleX>-80&&poleX<W+80){ px(poleX,0,44,H,"#9a9a9a");
-      ctx.save(); ctx.beginPath(); ctx.rect(poleX,H*0.42,44,150); ctx.clip();
-      for(let i=-4;i<8;i++){ ctx.fillStyle=i%2?"#22242c":"#f2c230";
-        ctx.save(); ctx.translate(poleX,H*0.42+i*26); ctx.rotate(0.6);
-        ctx.fillRect(-30,0,120,26); ctx.restore(); }
-      ctx.restore(); }
-    // 다가오는 전화박스
-    const boothScale=0.55+prog*0.75;
-    const boothX=W*1.05-prog*(W*0.62);
+    if(walkDone){ renderer.dispose(); return; }
+    const t=now-start, prog=Math.min(1,t/WALK);
+    const ease=prog*prog*(3-2*prog);
+    const camZ=5.2-ease*15.4;                 // 5.2 → -10.2 (박스 앞)
+    const walking=t<WALK;
+    const bob=walking?Math.abs(Math.sin(t/190))*.07:0;
+    const sway=walking?Math.sin(t/190)*.035:0;
+    camera.position.set(sway,1.78+bob*.7,camZ);
+    camera.lookAt(0,1.55,-15);
+    hero.position.set(sway*1.4,bob,camZ-2.35);
+    hero.rotation.z=walking?Math.sin(t/190)*.045:0;
+    arms[0].rotation.x=walking?Math.sin(t/190)*.55:0;
+    arms[1].rotation.x=walking?-Math.sin(t/190)*.55:0;
+    if(walking){ const step=Math.floor(t/380);
+      if(step!==lastStep){ lastStep=step; footstep(step%2); } }
     let lift=0;
     if(t>WALK){ lift=Math.min(1,(t-WALK)/600);
       if(!lifted){ lifted=true; receiverSound(); } }
-    drawBooth(boothX,boothScale,lift);
-    // 걷는 사람
-    const phase=t/190;
-    const walking=t<WALK;
-    if(walking){ const step=Math.floor(t/380);
-      if(step!==lastStep){ lastStep=step; footstep(step%2); } }
-    drawPerson(W*0.38,H*0.88,phase,walking);
-    if(t>WALK+LIFT){ finishWalk(); return; }
+    handset.position.y=1.95+lift*.34;
+    handset.rotation.z=-.55*lift;
+    renderer.render(scene,camera);
+    if(t>WALK+LIFT){ renderer.domElement.remove(); renderer.dispose(); finishWalk(); return; }
     walkRAF=requestAnimationFrame(frame);
   }
   walkRAF=requestAnimationFrame(frame);
