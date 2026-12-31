@@ -719,6 +719,29 @@ function startWalk(){
   [.42,-.42].forEach(y=>{
     const hook=new THREE.Mesh(new THREE.TorusGeometry(.07,.018,8,18,Math.PI),silverDark);
     hook.position.set(-.46,y,.12); hook.rotation.z=Math.PI/2; phoneG.add(hook); });
+  // 추가 디테일: 스피커 그릴, 동전 투입구, 비상 버튼, 스티커, 통풍구
+  for(let r=0;r<3;r++) for(let cix=0;cix<6;cix++){
+    const hole=new THREE.Mesh(new THREE.CircleGeometry(.012,8),new THREE.MeshBasicMaterial({color:0x2a2a2a}));
+    hole.position.set(-.28+cix*.045,.6-r*.04,.252); phoneG.add(hole); }
+  const coinSlot=roundedBox(.14,.1,.02,.02,silverDark); coinSlot.position.set(.28,.52,.235); phoneG.add(coinSlot);
+  box(.02,.06,.02,0x111111,.28,.52,.25,phoneG);
+  const coinLabel=textPlane("동전","#83878a","#fff",.11,.05);
+  coinLabel.position.set(.28,.43,.25); phoneG.add(coinLabel);
+  const lever=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.12,10),silverDark);
+  lever.rotation.z=.5; lever.position.set(.28,-.14,.26); phoneG.add(lever);
+  const leverKnob=new THREE.Mesh(new THREE.SphereGeometry(.03,14,10),
+    new THREE.MeshStandardMaterial({color:0x222222,roughness:.4}));
+  leverKnob.position.set(.31,-.19,.26); phoneG.add(leverKnob);
+  const emergency=new THREE.Mesh(new THREE.CylinderGeometry(.045,.05,.035,20),
+    new THREE.MeshStandardMaterial({color:0xc22a22,roughness:.35}));
+  emergency.rotation.x=Math.PI/2; emergency.position.set(.28,-.52,.24); phoneG.add(emergency);
+  const emLabel=textPlane("비상","#fff","#c22",.11,.05);
+  emLabel.position.set(.28,-.6,.25); phoneG.add(emLabel);
+  const sticker=textPlane("삐삐 012","#f2c230","#222",.3,.1);
+  sticker.position.set(-.14,-.6,.252); sticker.rotation.z=-.04; phoneG.add(sticker);
+  for(let i=0;i<4;i++) box(.02,.16,.015,0x555a5c,-.415,.3-i*.22,.1,phoneG);
+  const brandPlate=textPlane("공 중 전 화","#274b73","#fff",.5,.09);
+  brandPlate.position.set(-.04,.64,.252); phoneG.add(brandPlate);
   const handset=new THREE.Group(); handset.position.set(-.62,1.95,-.28); handset.scale.setScalar(.82); booth.add(handset);
   const hsMat=new THREE.MeshStandardMaterial({color:0x0b0b0d,roughness:.3,metalness:.15});
   const hsMat2=new THREE.MeshStandardMaterial({color:0x1a1a1e,roughness:.45,metalness:.1});
