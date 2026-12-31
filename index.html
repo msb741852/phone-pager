@@ -53,12 +53,13 @@
   .lettering{text-align:center;color:#e8d98a;line-height:1.25;padding-bottom:2px}
   .lettering .name{font-size:clamp(17px,4.6vw,23px);font-weight:900;letter-spacing:.06em}
   .lettering .corp{font-size:clamp(12px,3.4vw,15px);font-weight:800;letter-spacing:.08em}
+  .arrows{display:flex;gap:6px}.oval.half{width:53px;max-width:13vw;color:#e8d98a;font-size:15px}
   .mini{display:flex;gap:8px;margin-top:18px;padding-right:52px}
   .mini button{flex:1;border:3px solid #000;border-radius:999px;padding:10px 4px;cursor:pointer;
     background:radial-gradient(50px 16px at 50% 22%,#454545,#141414 74%);color:#eee;
     font-size:13px;font-weight:800;box-shadow:0 3px 0 #000}
   .mini button:active{transform:translateY(2px);box-shadow:0 1px 0 #000}
-  .status{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;font-weight:700;
+  .status{display:none;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;font-weight:700;
     color:#e8d98a;margin:14px 6px 0;min-height:18px}
   .hint{text-shadow:0 1px 0 rgba(255,244,214,.8);text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;
     font-weight:700;color:#6d6450;margin-top:16px;letter-spacing:.06em}
@@ -132,7 +133,7 @@
     background:linear-gradient(90deg,#8f8f8f,#cfcfcf 38%,#7c7c7c 78%,#5f5f5f)}
   .pole::after{content:"";position:absolute;left:0;right:0;top:46%;height:190px;
     background:repeating-linear-gradient(135deg,#f2c230 0 26px,#22242c 26px 52px)}
-  .booth{position:absolute;left:-26px;bottom:0;width:158px;height:min(64dvh,560px);
+  .booth{pointer-events:auto;cursor:pointer;position:absolute;left:-26px;bottom:0;width:158px;height:min(64dvh,560px);
     background:linear-gradient(90deg,rgba(190,225,220,.5),rgba(150,200,198,.34));
     border:7px solid #2e6f6a;border-bottom:0;border-radius:10px 10px 0 0;
     box-shadow:inset 0 0 0 3px rgba(255,255,255,.35)}
@@ -155,7 +156,7 @@
 <body>
 <div class="scene" aria-hidden="true">
   <div class="brick"></div>
-  <div class="booth"><div class="phonebox"></div></div>
+  <div class="booth" id="booth" role="button" aria-label="공중전화로 삐삐 치기" title="공중전화"><div class="phonebox"></div></div>
   <div class="sign sign-phone"><div class="t1">전보·전화</div><div class="t2">취급소</div><div class="t3"><span>전화</span></div></div>
   <div class="sign sign-smoke"><div class="oval2">금연</div><div class="t4">금연을 합시다.</div></div>
   <div class="pole"></div>
@@ -168,69 +169,36 @@
       <span class="led" id="led"></span>
       <div class="face">
         <div class="lcd">
-          <div class="label">내 삐삐 번호</div>
-          <div class="big" id="myNumber">발급 중…</div>
-          <div class="sub" id="lcdSub">숫자 암호만 오가는 삐삐예요</div>
+          <div class="label" id="lcdLabel">012</div>
+          <div class="big" id="myNumber">--:--</div>
+          <div class="sub" id="lcdSub"></div>
         </div>
         <div class="controls">
           <div class="ctl"><div class="cap">MODE</div>
-            <button class="oval" data-open="sendModal">보내기</button></div>
+            <button class="oval" id="modeBtn" aria-label="MODE"></button></div>
           <div class="lettering">
             <div class="name">핸·드·폰·삐·삐</div>
             <div class="corp">숫자이동통신</div>
           </div>
           <div class="ctl"><div class="cap">◀ ▶</div>
-            <button class="oval" data-open="inboxModal">받은 삐삐</button></div>
+            <div class="arrows"><button class="oval half" id="prevBtn" aria-label="이전">◀</button><button class="oval half" id="nextBtn" aria-label="다음">▶</button></div></div>
         </div>
-      </div>
-      <div class="mini">
-        <button id="copyNumber">번호 복사</button>
-        <button id="shareBtn">링크 공유</button>
-        <button data-open="codebookModal">암호 수첩</button>
-        <button data-open="backupModal">백업</button>
       </div>
       <div class="status" id="status"></div>
     </div>
   </section>
-  <div class="hint">MODE = 보내기 · ◀▶ = 받은 삐삐</div>
 </main>
 
 <div class="overlay" id="sendModal">
   <div class="sheet">
-    <div class="sheet-head"><h2>숫자 보내기</h2><button class="close" aria-label="닫기">✕</button></div>
+    <div class="sheet-head"><h2>공중전화</h2><button class="close" aria-label="닫기">✕</button></div>
     <label for="toNumber">친구 삐삐 번호</label>
     <input id="toNumber" inputmode="numeric" autocomplete="off" placeholder="012-0000-0000">
-    <label for="code">숫자 암호</label>
+    <label for="code">남길 숫자</label>
     <input id="code" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="8282">
-    <div class="presets" id="presets"></div>
-    <div class="row"><button class="primary" id="sendBtn">삐삐 보내기</button></div>
+    <div class="row"><button class="primary" id="sendBtn">삐삐 치기</button></div>
     <div class="send-status" id="sendStatus"></div>
-    <p class="note">내용은 친구 기기에서만 풀리도록 <b>종단간 암호화</b>돼요. 서버에는 암호문만 저장되고, 누가 누구에게 언제 보냈는지는 서버에 남아요.</p>
-  </div>
-</div>
-
-<div class="overlay" id="inboxModal">
-  <div class="sheet">
-    <div class="sheet-head"><h2>받은 삐삐</h2><button class="close" aria-label="닫기">✕</button></div>
-    <div id="inbox"><div class="empty">아직 받은 숫자가 없어요.</div></div>
-  </div>
-</div>
-
-<div class="overlay" id="codebookModal">
-  <div class="sheet">
-    <div class="sheet-head"><h2>암호 수첩</h2><button class="close" aria-label="닫기">✕</button></div>
-    <table id="codebook"></table>
-  </div>
-</div>
-
-<div class="overlay" id="backupModal">
-  <div class="sheet">
-    <div class="sheet-head"><h2>내 번호 지키기</h2><button class="close" aria-label="닫기">✕</button></div>
-    <p class="note">복호화 키는 이 기기에만 있어요. 브라우저 데이터를 지우거나 기기를 바꾸면 같은 번호를 쓸 수 없으니, 백업을 복사해 안전한 곳에 보관하세요. 백업에는 개인 키가 들어 있어 남에게 보내면 안 돼요.</p>
-    <div class="row">
-      <button id="backupBtn">백업 복사</button>
-      <button id="restoreBtn">백업으로 복원</button>
-    </div>
+    <p class="note">숫자는 암호화돼서 친구 삐삐에서만 풀려요.</p>
   </div>
 </div>
 
@@ -248,7 +216,7 @@ const $ = id => document.getElementById(id);
 const enc = new TextEncoder(), dec = new TextDecoder();
 let identity = null, seenIds = new Set(), firstLoad = true;
 
-function setStatus(t){ $("status").textContent=t; const m=$("sendStatus"); if(m) m.textContent=t; }
+function setStatus(t){ const m=$("sendStatus"); if(m) m.textContent=t; }
 function fmt(n){ return n ? n.slice(0,3)+"-"+n.slice(3,7)+"-"+n.slice(7) : ""; }
 function digits(s){ return (s||"").replace(/\D/g,""); }
 function b64(buf){ return btoa(String.fromCharCode(...new Uint8Array(buf))); }
@@ -294,7 +262,7 @@ async function loadIdentity(){
   const saved = localStorage.getItem("pagerIdentity");
   if(saved){ identity = JSON.parse(saved); }
   else { await register(); }
-  $("myNumber").textContent = fmt(identity.number);
+  window._myNumber = identity.number; renderLCD();
   const lastTo = localStorage.getItem("pagerLastTo");
   if(lastTo) $("toNumber").value = fmt(lastTo);
 }
@@ -358,9 +326,7 @@ function beep(){
 async function refreshInbox(){
   const msgs = await api("messages?to_number=eq."+identity.number+
     "&select=*&order=created_at.desc&limit=50");
-  const box = $("inbox"); box.innerHTML = "";
-  if(!msgs.length){ box.innerHTML = '<div class="empty">아직 받은 숫자가 없어요.</div>'; firstLoad=false; return; }
-  let hasNew = false;
+  let hasNew = false; const items = [];
   for(const m of msgs){
     if(!seenIds.has(m.id)){ if(!firstLoad) hasNew = true; seenIds.add(m.id); }
     let code = null;
@@ -368,16 +334,11 @@ async function refreshInbox(){
       const senders = await api("pagers?number=eq."+m.from_number+"&select=*");
       code = await decryptMsg(m, senders[0]);
     }catch(e){}
-    const div = document.createElement("div"); div.className="msg";
-    const when = new Date(m.created_at).toLocaleString("ko-KR",
-      {month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit"});
-    div.innerHTML = '<div class="code"></div><div class="meta"></div>';
-    div.querySelector(".code").textContent = code ?? "읽을 수 없는 숫자";
-    div.querySelector(".meta").textContent =
-      (code && CODES[code] ? CODES[code]+" · " : "") + fmt(m.from_number) + " · " + when;
-    box.appendChild(div);
+    items.push({code: code ?? "----", from: m.from_number, at: m.created_at});
   }
-  if(hasNew){ beep(); $("lcdSub").textContent = "삐삐! 새 숫자가 도착했어요"; }
+  window._msgs = items;
+  if(hasNew){ beep(); showMsg(0); }
+  else renderLCD();
   firstLoad = false;
 }
 
@@ -385,8 +346,8 @@ $("sendBtn").onclick = async () => {
   const to = digits($("toNumber").value), code = digits($("code").value);
   if(!/^012\d{8}$/.test(to)){ setStatus("친구 번호는 012로 시작하는 11자리예요."); return; }
   if(to === identity.number){ setStatus("내 번호로는 보낼 수 없어요."); return; }
-  if(!code){ setStatus("숫자 암호를 입력해 주세요."); return; }
-  $("sendBtn").disabled = true; setStatus("암호화해서 보내는 중…");
+  if(!code){ setStatus("남길 숫자를 입력해 주세요."); return; }
+  $("sendBtn").disabled = true; setStatus("호출 중…");
   try{
     const rows = await api("pagers?number=eq."+to+"&select=*");
     if(!rows.length){ setStatus("그 번호의 삐삐가 아직 없어요. 친구가 먼저 링크를 열어야 해요."); return; }
@@ -394,40 +355,12 @@ $("sendBtn").onclick = async () => {
     await api("messages", {method:"POST", headers:{Prefer:"return=minimal"},
       body: JSON.stringify(payload)});
     localStorage.setItem("pagerLastTo", to);
-    setStatus("보냈어요. 상대 삐삐가 울릴 거예요.");
+    setStatus("삐삐를 쳤어요.");
     $("code").value = "";
   }catch(e){ setStatus(e.message); }
   finally{ $("sendBtn").disabled = false; }
 };
 
-$("copyNumber").onclick = async () => {
-  await navigator.clipboard.writeText(fmt(identity.number)); setStatus("내 번호를 복사했어요.");
-};
-$("shareBtn").onclick = async () => {
-  const text = "내 삐삐 번호는 " + fmt(identity.number) + " 예요. 여기서 숫자 암호를 보내주세요.";
-  if(navigator.share) await navigator.share({title:"핸드폰 삐삐", text, url:location.href});
-  else { await navigator.clipboard.writeText(text+" "+location.href); setStatus("공유 문구를 복사했어요."); }
-};
-$("backupBtn").onclick = async () => {
-  await navigator.clipboard.writeText(btoa(JSON.stringify(identity)));
-  setStatus("백업을 복사했어요. 남에게 보내지 마세요.");
-};
-$("restoreBtn").onclick = () => {
-  const v = prompt("백업 문자열을 붙여넣어 주세요."); if(!v) return;
-  try{
-    const parsed = JSON.parse(atob(v.trim()));
-    if(!parsed.number || !parsed.encPriv) throw new Error();
-    localStorage.setItem("pagerIdentity", JSON.stringify(parsed)); location.reload();
-  }catch(e){ setStatus("백업 형식이 맞지 않아요."); }
-};
-
-for(const [code,mean] of Object.entries(CODES)){
-  const b=document.createElement("button"); b.textContent=code+" "+mean;
-  b.onclick=()=>{ $("code").value=code; }; $("presets").appendChild(b);
-  const tr=document.createElement("tr");
-  tr.innerHTML="<td></td><td></td>"; tr.children[0].textContent=code; tr.children[1].textContent=mean;
-  $("codebook").appendChild(tr);
-}
 
 
 // 모달 열기/닫기
@@ -443,6 +376,48 @@ document.querySelectorAll(".overlay").forEach(o=>{
 document.addEventListener("keydown", e=>{
   if(e.key==="Escape") document.querySelectorAll(".overlay.open").forEach(closeModal);
 });
+
+
+// 진짜 삐삐처럼: LCD 한 화면, MODE 전환, ◀▶ 메시지 넘기기
+window._msgs=[]; window._mode="clock"; window._idx=0;
+function clockText(){ const d=new Date();
+  return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); }
+function dateText(){ const d=new Date(); const w="일월화수목금토"[d.getDay()];
+  return (d.getMonth()+1)+"/"+d.getDate()+" ("+w+")"; }
+function renderLCD(){
+  const label=$("lcdLabel"), big=$("myNumber"), sub=$("lcdSub");
+  if(window._mode==="number"){
+    label.textContent="내 번호"; big.textContent=window._myNumber?fmt(window._myNumber):"발급 중";
+    sub.textContent="눌러서 복사";
+  } else if(window._mode==="msg" && window._msgs.length){
+    const m=window._msgs[window._idx];
+    label.textContent=(window._idx+1)+"/"+window._msgs.length+"  "+new Date(m.at).toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"});
+    big.textContent=m.code; sub.textContent=fmt(m.from);
+  } else {
+    window._mode="clock";
+    label.textContent="012"; big.textContent=clockText();
+    sub.textContent=dateText()+(window._msgs.length?"  ·  호출 "+window._msgs.length+"건":"");
+  }
+}
+function showMsg(i){ if(!window._msgs.length) return;
+  window._mode="msg"; window._idx=Math.max(0,Math.min(i,window._msgs.length-1)); renderLCD(); }
+$("modeBtn").addEventListener("click", ()=>{
+  if(window._mode==="clock") window._mode="number";
+  else if(window._mode==="number" && window._msgs.length){ showMsg(0); return; }
+  else window._mode="clock";
+  renderLCD();
+});
+$("prevBtn").addEventListener("click", ()=>showMsg(window._idx-1));
+$("nextBtn").addEventListener("click", ()=>showMsg(window._idx+1));
+$("myNumber").addEventListener("click", async ()=>{
+  if(window._mode==="number" && window._myNumber){
+    try{ await navigator.clipboard.writeText(fmt(window._myNumber));
+      $("lcdSub").textContent="복사됐어요"; }catch(e){}
+  }
+});
+$("booth").addEventListener("click", ()=>openModal("sendModal"));
+setInterval(()=>{ if(window._mode==="clock") renderLCD(); }, 20000);
+renderLCD();
 
 (async () => {
   try{
