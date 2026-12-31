@@ -7,10 +7,11 @@
 <title>핸드폰 삐삐</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css">
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{height:100%}
-  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#111;overflow:hidden;
+  body{margin:0;font-family:Galmuri11,system-ui,sans-serif;color:#111;overflow:hidden;
     background:#e3d3ae;background-image:
       radial-gradient(420px 220px at 18% 8%,rgba(255,246,220,.65),transparent 70%),
       radial-gradient(360px 260px at 88% 30%,rgba(176,138,82,.28),transparent 70%),
@@ -37,13 +38,13 @@
   .lcd{background:#c9cbc0;background-image:radial-gradient(rgba(25,35,20,.30) 1px,transparent 1.35px);
     background-size:5px 5px;border:3px solid #050505;border-radius:8px;padding:16px;color:#182012;
     min-height:100px;box-shadow:inset 0 3px 9px rgba(0,0,0,.4)}
-  .lcd .label{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;font-weight:700;letter-spacing:.1em;opacity:.75}
-  .lcd .big{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(23px,6.4vw,38px);white-space:nowrap;font-weight:900;
+  .lcd .label{font-family:Galmuri11,monospace;font-size:12px;font-weight:700;letter-spacing:.1em;opacity:.75}
+  .lcd .big{font-family:Galmuri11,monospace;font-size:clamp(23px,6.4vw,38px);white-space:nowrap;font-weight:900;
     letter-spacing:.03em;margin:8px 0;text-shadow:2px 2px 0 rgba(25,35,20,.28);word-break:break-all}
-  .lcd .sub{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;font-weight:700}
+  .lcd .sub{font-family:Galmuri11,monospace;font-size:13px;font-weight:700}
   .controls{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-top:12px}
   .ctl{text-align:center}
-  .ctl .cap{font-family:ui-monospace,Menlo,Consolas,monospace;color:#e8d98a;font-size:13px;font-weight:800;letter-spacing:.14em;margin-bottom:6px}
+  .ctl .cap{font-family:Galmuri11,monospace;color:#e8d98a;font-size:13px;font-weight:800;letter-spacing:.14em;margin-bottom:6px}
   .oval{width:112px;max-width:27vw;height:42px;border-radius:999px;border:3px solid #000;cursor:pointer;
     background:radial-gradient(64px 20px at 50% 22%,#4a4a4a,#111 72%);color:#e8d98a;
     font-size:14px;font-weight:800;box-shadow:0 4px 0 #000,inset 0 2px 0 rgba(255,255,255,.25)}
@@ -57,9 +58,9 @@
     background:radial-gradient(50px 16px at 50% 22%,#454545,#141414 74%);color:#eee;
     font-size:13px;font-weight:800;box-shadow:0 3px 0 #000}
   .mini button:active{transform:translateY(2px);box-shadow:0 1px 0 #000}
-  .status{display:none;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;font-weight:700;
+  .status{display:none;font-family:Galmuri11,monospace;font-size:13px;font-weight:700;
     color:#e8d98a;margin:14px 6px 0;min-height:18px}
-  .hint{text-shadow:0 1px 0 rgba(255,244,214,.8);text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;
+  .hint{text-shadow:0 1px 0 rgba(255,244,214,.8);text-align:center;font-family:Galmuri11,monospace;font-size:12px;
     font-weight:700;color:#6d6450;margin-top:16px;letter-spacing:.06em}
   .overlay{position:fixed;inset:0;background:rgba(20,18,12,.62);display:none;
     align-items:flex-end;justify-content:center;z-index:50;padding:0}
@@ -70,12 +71,12 @@
   @media(min-width:640px){.overlay{align-items:center;padding:20px}
     .sheet{border-bottom:3px solid #111;border-radius:14px;box-shadow:7px 7px 0 #111}}
   .sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
-  .sheet h2{margin:0;font-size:18px;font-family:ui-monospace,Menlo,Consolas,monospace}
+  .sheet h2{margin:0;font-size:18px;font-family:Galmuri11,monospace}
   .close{width:38px;height:38px;border:3px solid #111;border-radius:50%;background:#f5c518;
     font-size:17px;font-weight:900;cursor:pointer;box-shadow:3px 3px 0 #111;line-height:1}
   label{display:block;font-size:13px;font-weight:800;color:#444;margin:14px 0 6px}
   input{width:100%;padding:13px;border:3px solid #111;border-radius:4px;font-size:17px;
-    font-family:ui-monospace,Menlo,Consolas,monospace;background:#eef0e4;
+    font-family:Galmuri11,monospace;background:#eef0e4;
     background-image:radial-gradient(rgba(25,35,20,.16) 1px,transparent 1.3px);background-size:5px 5px}
   input:focus{outline:3px solid #f5c518;outline-offset:1px}
   .row{display:flex;gap:8px;margin-top:14px}
@@ -92,7 +93,7 @@
   .presets button:nth-child(4n){background:#cdb2f2}
   .msg{border-top:2px dotted #999;padding:11px 0}
   .msg:first-of-type{border-top:0}
-  .msg .code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:26px;font-weight:900;
+  .msg .code{font-family:Galmuri11,monospace;font-size:26px;font-weight:900;
     text-shadow:2px 2px 0 rgba(0,0,0,.14)}
   .msg .meta{font-size:13px;color:#666;margin-top:2px}
   .empty{color:#777;font-size:14px;padding:8px 0}
@@ -100,7 +101,7 @@
   .send-status{font-size:13px;font-weight:800;margin-top:12px;min-height:18px}
   table{width:100%;border-collapse:collapse;font-size:14px}
   td{padding:8px 4px;border-top:2px dotted #bbb}
-  td:first-child{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:900;width:110px}
+  td:first-child{font-family:Galmuri11,monospace;font-weight:900;width:110px}
 
   /* 옛날 골목 배경 장면 */
   .scene{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
