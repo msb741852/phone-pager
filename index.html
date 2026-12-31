@@ -76,7 +76,7 @@
   .handset::after{content:"";position:absolute;left:0;top:-8px;width:56px;height:68px;
     background:linear-gradient(90deg,#444,#111 50%,#333);border-radius:18px 18px 12px 12px;
     box-shadow:0 206px 0 #161616,3px 4px 6px rgba(0,0,0,.5)}
-  .payDisplay{background:#9aa78f;border:3px inset #7c7e7a;border-radius:6px;min-height:44px;
+  .payDisplay{background:#9aa78f;border:3px inset #7c7e7a;border-radius:6px;min-height:76px;white-space:pre-line;line-height:1.5;
     display:flex;align-items:center;justify-content:flex-end;padding:6px 12px;
     font-family:Galmuri11,monospace;font-size:19px;font-weight:800;letter-spacing:2px;
     color:#1d2419;margin-bottom:10px}
@@ -172,10 +172,7 @@
   @keyframes ring{0%,86%,100%{transform:rotate(0)}88%{transform:rotate(-2.4deg)}90%{transform:rotate(2.4deg)}92%{transform:rotate(-2deg)}94%{transform:rotate(2deg)}96%{transform:rotate(0)}}
   .booth .phonebox{animation:ring 7s ease-in-out infinite;transform-origin:top center}
   .keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
-  .keypad button{border:2px solid #6d6f6c;border-radius:8px;
-    background:linear-gradient(180deg,#f2f2f0,#c6c8c5);color:#222;
-    font-family:Galmuri11,monospace;font-size:19px;font-weight:800;padding:11px 0;cursor:pointer;
-    box-shadow:0 4px 0 #6d6f6c}
+  .keypad button{height:52px;font-size:22px;border-radius:10px;border:2px solid #6d6f6c;background:linear-gradient(180deg,#f4f4f2,#c9cbc8);box-shadow:0 3px 0 #6d6f6c;font-family:Galmuri11,monospace;font-weight:800;cursor:pointer}
   .keypad button:active{transform:translateY(3px);box-shadow:0 1px 0 #6d6f6c}
 
   #goBtn{position:fixed;left:50%;transform:translateX(-50%);bottom:max(18px,env(safe-area-inset-bottom));
@@ -248,16 +245,10 @@
     <div class="handset"><i class="ear"></i><i class="mouth"></i><i class="cord"></i></div>
     <div class="sheet-head"><h2>공중전화</h2><button class="close" aria-label="닫기">✕</button></div>
     <div class="payDisplay" id="payDisplay">수화기를 드세요</div>
-    <div class="payGuide">① 친구 삐삐 번호를 누르세요<br>② 남길 숫자를 누르세요 ③ 삐삐 치기를 누르세요</div>
-    <label for="toNumber">친구 삐삐 번호</label>
-    <input id="toNumber" inputmode="numeric" autocomplete="off" placeholder="012-0000-0000">
-    <label for="code">남길 숫자</label>
-    <input id="code" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="8282">
+    <input id="toNumber" type="hidden"><input id="code" type="hidden">
     <div class="keypad" id="keypad"></div>
     <div class="row"><button class="primary" id="sendBtn">삐삐 치기</button></div>
     <div class="send-status" id="sendStatus"></div>
-    <p class="note">숫자는 암호화돼서 친구 삐삐에서만 풀려요.</p>
-    <div class="cardSlot">CARD · 카드 투입구 (동전은 안 받아요)</div>
   </div>
 </div>
 
@@ -477,13 +468,13 @@ $("myNumber").addEventListener("click", async ()=>{
       $("lcdSub").textContent="초대 링크 복사됐어요"; }catch(e){}
   }
 });
-$("booth").addEventListener("click", ()=>openModal("sendModal"));
+$("booth").addEventListener("click", ()=>{ syncDisplay(); openModal("sendModal"); });
 setInterval(()=>{ if(window._mode==="clock") renderLCD(); }, 20000);
 renderLCD();
 
 
 // 공중전화 다이얼
-let dialTarget = "code";
+let dialTarget = "toNumber";
 $("toNumber").addEventListener("focus", ()=>dialTarget="toNumber");
 $("code").addEventListener("focus", ()=>dialTarget="code");
 function dtmf(d){
@@ -501,15 +492,26 @@ for(const d of "123456789*0#"){
   const b=document.createElement("button"); b.type="button"; b.textContent=d;
   b.addEventListener("click", ()=>{
     dtmf(d);
-    const el=$(dialTarget);
-    if(d==="*"){ el.value=el.value.slice(0,-1); }
-    else if(d!=="#"){ el.value=(el.value+d).slice(0,20); }
+    if(d==="*"){
+      if(dialTarget==="code" && $("code").value) $("code").value=$("code").value.slice(0,-1);
+      else { dialTarget="toNumber"; $("toNumber").value=digits($("toNumber").value).slice(0,-1); }
+    } else if(d==="#"){
+      if(digits($("toNumber").value).length===11) dialTarget="code";
+    } else if(dialTarget==="toNumber"){
+      $("toNumber").value=(digits($("toNumber").value)+d).slice(0,11);
+      if(digits($("toNumber").value).length===11) dialTarget="code";
+    } else {
+      $("code").value=($("code").value+d).slice(0,20);
+    }
   });
   $("keypad").appendChild(b);
 }
 function syncDisplay(){
-  const v = dialTarget==="code" ? $("code").value : $("toNumber").value;
-  $("payDisplay").textContent = v || (dialTarget==="code" ? "남길 숫자" : "친구 삐삐 번호");
+  const to=digits($("toNumber").value), code=$("code").value;
+  const toShown = to ? fmt(to.padEnd(11,"·").slice(0,11)) : "012-····-····";
+  $("payDisplay").textContent =
+    (dialTarget==="toNumber" ? "▶ " : "　 ") + "친구 번호 " + toShown + "\n" +
+    (dialTarget==="code" ? "▶ " : "　 ") + "남길 숫자 " + (code || "····");
 }
 ["toNumber","code"].forEach(id=>$(id).addEventListener("input",syncDisplay));
 $("toNumber").addEventListener("focus",syncDisplay);
@@ -519,6 +521,7 @@ $("keypad").addEventListener("click",syncDisplay);
 const inviteTo = new URLSearchParams(location.search).get("to");
 if(inviteTo && /^012\d{8}$/.test(inviteTo)){
   $("toNumber").value = fmt(inviteTo);
+  dialTarget="code"; syncDisplay();
   openModal("sendModal");
 }
 
