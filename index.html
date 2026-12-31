@@ -11,8 +11,11 @@
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{height:100%}
   body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#111;overflow:hidden;
-    background:#d8d2c4;background-image:radial-gradient(#b3aa94 1.1px,transparent 1.2px);background-size:9px 9px}
-  main{height:100dvh;max-width:600px;margin:0 auto;padding:14px;display:flex;flex-direction:column;justify-content:center}
+    background:#e3d3ae;background-image:
+      radial-gradient(420px 220px at 18% 8%,rgba(255,246,220,.65),transparent 70%),
+      radial-gradient(360px 260px at 88% 30%,rgba(176,138,82,.28),transparent 70%),
+      radial-gradient(500px 300px at 50% 110%,rgba(120,72,40,.18),transparent 70%)}
+  main{position:relative;z-index:2;height:100dvh;max-width:600px;margin:0 auto;padding:14px;display:flex;flex-direction:column;justify-content:center}
   .pager-wrap{position:relative;padding-top:24px}
   .clip{position:absolute;top:0;right:6%;width:56%;height:36px;background:linear-gradient(#3c3c3c,#161616);
     border:3px solid #000;border-radius:12px 16px 8px 8px;box-shadow:inset 0 2px 0 rgba(255,255,255,.25);z-index:2}
@@ -57,7 +60,7 @@
   .mini button:active{transform:translateY(2px);box-shadow:0 1px 0 #000}
   .status{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;font-weight:700;
     color:#e8d98a;margin:14px 6px 0;min-height:18px}
-  .hint{text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;
+  .hint{text-shadow:0 1px 0 rgba(255,244,214,.8);text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;
     font-weight:700;color:#6d6450;margin-top:16px;letter-spacing:.06em}
   .overlay{position:fixed;inset:0;background:rgba(20,18,12,.62);display:none;
     align-items:flex-end;justify-content:center;z-index:50;padding:0}
@@ -99,9 +102,64 @@
   table{width:100%;border-collapse:collapse;font-size:14px}
   td{padding:8px 4px;border-top:2px dotted #bbb}
   td:first-child{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:900;width:110px}
+
+  /* 옛날 골목 배경 장면 */
+  .scene{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+  .brick{position:absolute;left:0;right:0;bottom:0;height:44%;
+    background-color:#b84a32;
+    background-image:
+      linear-gradient(rgba(255,220,190,.55) 3px,transparent 3px),
+      linear-gradient(90deg,rgba(255,220,190,.55) 3px,transparent 3px),
+      linear-gradient(90deg,rgba(255,220,190,.55) 3px,transparent 3px),
+      radial-gradient(120px 40px at 30% 40%,rgba(255,160,110,.35),transparent 70%),
+      radial-gradient(160px 50px at 75% 70%,rgba(90,30,20,.28),transparent 70%);
+    background-size:100% 34px,88px 68px,88px 68px,100% 100%,100% 100%;
+    background-position:0 0,0 0,44px 34px,0 0,0 0;
+    box-shadow:0 -3px 0 rgba(255,230,200,.7)}
+  .sign{position:absolute;border:3px solid #f4ecd8;box-shadow:3px 4px 0 rgba(80,50,20,.35);
+    text-align:center;font-weight:900}
+  .sign-phone{top:16px;left:14px;width:104px;background:#e8491d;color:#fff;padding:9px 4px 0}
+  .sign-phone .t1{color:#2b1608;font-size:19px;letter-spacing:.02em}
+  .sign-phone .t2{font-size:15px;margin:5px 0 8px}
+  .sign-phone .t3{background:#f4ecd8;margin:0 -4px;padding:5px 0}
+  .sign-phone .t3 span{display:inline-block;background:#e8491d;border-radius:999px;
+    padding:2px 20px;font-size:15px}
+  .sign-smoke{top:20px;right:74px;width:92px;background:#17603c;color:#fff;padding:8px 4px}
+  .sign-smoke .oval2{background:#f4ecd8;color:#c22e2e;border-radius:50%;padding:9px 0;
+    font-size:21px;letter-spacing:.08em}
+  .sign-smoke .t4{font-size:10px;margin-top:6px;background:#f4ecd8;color:#333;padding:3px 0}
+  .pole{position:absolute;top:0;bottom:0;right:0;width:58px;
+    background:linear-gradient(90deg,#8f8f8f,#cfcfcf 38%,#7c7c7c 78%,#5f5f5f)}
+  .pole::after{content:"";position:absolute;left:0;right:0;top:46%;height:190px;
+    background:repeating-linear-gradient(135deg,#f2c230 0 26px,#22242c 26px 52px)}
+  .booth{position:absolute;left:-26px;bottom:0;width:158px;height:min(64dvh,560px);
+    background:linear-gradient(90deg,rgba(190,225,220,.5),rgba(150,200,198,.34));
+    border:7px solid #2e6f6a;border-bottom:0;border-radius:10px 10px 0 0;
+    box-shadow:inset 0 0 0 3px rgba(255,255,255,.35)}
+  .booth::before{content:"전 화";position:absolute;top:0;left:0;right:0;background:#2e6f6a;
+    color:#fff;font-weight:900;font-size:19px;letter-spacing:.5em;text-align:center;padding:7px 0 7px .5em}
+  .booth::after{content:"";position:absolute;inset:44px 0 0;
+    background:
+      linear-gradient(90deg,transparent calc(50% - 3px),#2e6f6a calc(50% - 3px),#2e6f6a calc(50% + 3px),transparent calc(50% + 3px)),
+      repeating-linear-gradient(0deg,transparent 0 108px,#2e6f6a 108px 114px)}
+  .booth .phonebox{position:absolute;top:34%;left:16px;width:52px;height:96px;background:#22262b;
+    border:3px solid #0d0f12;border-radius:8px;z-index:1}
+  .booth .phonebox::before{content:"";position:absolute;top:10px;left:8px;right:8px;height:30px;
+    background:#c9cbc0;border:2px solid #000;border-radius:3px}
+  .booth .phonebox::after{content:"";position:absolute;left:-13px;top:14px;width:11px;height:64px;
+    background:#111;border-radius:6px;box-shadow:inset 0 8px 0 #333,inset 0 -8px 0 #333}
+  @media(max-width:520px){.booth{width:118px;left:-44px}.sign-smoke{right:64px;width:80px}
+    .sign-phone{width:92px}.pole{width:46px}}
 </style>
 </head>
 <body>
+<div class="scene" aria-hidden="true">
+  <div class="brick"></div>
+  <div class="booth"><div class="phonebox"></div></div>
+  <div class="sign sign-phone"><div class="t1">전보·전화</div><div class="t2">취급소</div><div class="t3"><span>전화</span></div></div>
+  <div class="sign sign-smoke"><div class="oval2">금연</div><div class="t4">금연을 합시다.</div></div>
+  <div class="pole"></div>
+</div>
 <main>
   <section class="pager-wrap">
     <div class="clip"></div>
