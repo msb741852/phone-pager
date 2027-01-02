@@ -175,6 +175,7 @@
   .keypad button{height:52px;font-size:22px;border-radius:10px;border:2px solid #6d6f6c;background:linear-gradient(180deg,#f4f4f2,#c9cbc8);box-shadow:0 3px 0 #6d6f6c;font-family:Galmuri11,monospace;font-weight:800;cursor:pointer}
   .keypad button:active{transform:translateY(3px);box-shadow:0 1px 0 #6d6f6c}
 
+  #pushBtn{position:fixed;left:14px;bottom:max(18px,env(safe-area-inset-bottom));z-index:5;border:2px solid #111;border-radius:999px;background:#fff8e6;font-family:Galmuri11,monospace;font-size:13px;font-weight:800;padding:9px 13px;cursor:pointer;box-shadow:2px 3px 0 rgba(0,0,0,.6)}
   #goBtn{position:fixed;left:50%;transform:translateX(-50%);bottom:max(18px,env(safe-area-inset-bottom));
     z-index:5;border:3px solid #111;border-radius:999px;background:#e8491d;color:#fff;
     font-family:Galmuri11,monospace;font-size:17px;font-weight:800;padding:13px 26px;cursor:pointer;
@@ -238,6 +239,7 @@
 </main>
 
 <button id="goBtn">삐삐 치러 가기</button>
+<button id="pushBtn">🔔 알림 켜기</button>
 <div id="walkScene"><canvas id="walkCanvas"></canvas><button id="walkSkip">건너뛰기</button></div>
 
 <div class="overlay" id="sendModal">
@@ -408,6 +410,9 @@ $("sendBtn").onclick = async () => {
       body: JSON.stringify(payload)});
     localStorage.setItem("pagerLastTo", to);
     setStatus("삐삐를 쳤어요.");
+    fetch(CONFIG.SUPABASE_URL+"/functions/v1/notify-pager",{method:"POST",
+      headers:{apikey:CONFIG.SUPABASE_KEY,Authorization:"Bearer "+CONFIG.SUPABASE_KEY,"Content-Type":"application/json"},
+      body:JSON.stringify({to})}).catch(()=>{});
     $("code").value = "";
   }catch(e){ setStatus(e.message); }
   finally{ $("sendBtn").disabled = false; }
@@ -857,6 +862,33 @@ $("goBtn").addEventListener("click", startWalk);
 })();
 
 if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+const VAPID_PUBLIC="BLcqheuJ5B4wcEERm8lIr21teOJmyqzxn2P4V9ZkNinTT0fczx5jjAivgYhHbI2lmdjo5H1uwtiuKmxbhZ3KBFI";
+function b64ToU8(b){ const pad="=".repeat((4-b.length%4)%4);
+  const raw=atob((b+pad).replace(/-/g,"+").replace(/_/g,"/"));
+  return Uint8Array.from(raw,c=>c.charCodeAt(0)); }
+async function refreshPushBtn(){
+  const b=document.getElementById("pushBtn"); if(!b) return;
+  if(!("serviceWorker" in navigator)||!("PushManager" in window)){ b.textContent="🔔 알림 미지원"; b.disabled=true; return; }
+  if(Notification.permission==="granted"){
+    const reg=await navigator.serviceWorker.ready;
+    if(await reg.pushManager.getSubscription()){ b.textContent="🔔 알림 켜짐"; return; }
+  }
+  b.textContent="🔔 알림 켜기";
+}
+document.getElementById("pushBtn").addEventListener("click", async ()=>{
+  try{
+    const perm=await Notification.requestPermission();
+    if(perm!=="granted"){ document.getElementById("pushBtn").textContent="🔔 알림 거부됨"; return; }
+    const reg=await navigator.serviceWorker.ready;
+    const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToU8(VAPID_PUBLIC)});
+    const j=sub.toJSON();
+    await api("push_subs",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},
+      body:JSON.stringify({number:identity.number,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth})});
+    refreshPushBtn();
+  }catch(e){ document.getElementById("pushBtn").textContent="🔔 알림 실패"; }
+});
+refreshPushBtn();
+
 </script>
 </body>
 </html>
